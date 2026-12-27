@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.GitLife.Light" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/light_bg</item>
+        <item name="android:statusBarColor">@color/light_bar</item>
+        <item name="android:navigationBarColor">@color/light_bar</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="colorAccent">@color/light_accent</item>
+    </style>
+
+    <style name="Theme.GitLife.Oled" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/oled_bg</item>
+        <item name="android:statusBarColor">@color/oled_bg</item>
+        <item name="android:navigationBarColor">@color/oled_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="colorAccent">@color/oled_accent</item>
+    </style>
+</resources>

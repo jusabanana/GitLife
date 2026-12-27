@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="light_bg">#F5F1FC</color>
+    <color name="light_surface">#FFFFFF</color>
+    <color name="light_bar">#EFE8FC</color>
+    <color name="light_chip">#E9DFFA</color>
+    <color name="light_border">#DED2F5</color>
+    <color name="light_accent">#7C4DFF</color>
+    <color name="light_accent_dark">#5E35B1</color>
+    <color name="light_text">#201833</color>
+    <color name="light_muted">#66588A</color>
+
+    <color name="oled_bg">#000000</color>
+    <color name="oled_surface">#100D17</color>
+    <color name="oled_bar">#08060D</color>
+    <color name="oled_chip">#1E182B</color>
+    <color name="oled_border">#2B2240</color>
+    <color name="oled_accent">#B388FF</color>
+    <color name="oled_accent_dark">#8E5CFF</color>
+    <color name="oled_text">#F6F3FC</color>
+    <color name="oled_muted">#A799C7</color>
+
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+</resources>
