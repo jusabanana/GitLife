@@ -20,7 +20,7 @@ The app store **does not use a hosted server**, and instead fetches apps directl
 The latest stable release is [v1.0.0](https://github.com/jusabanana/GitLife/releases/v1.0.0)
 
 > [!NOTE]
-> Since it the app does not use a pre-defined list of apps, there may be some search results that are not Android apps (these are shown with "No releases available"). Hope you understand :p
+> Since the app does not use a pre-defined list of apps, there may be some search results that are not Android apps (these are shown with "No releases available"). Hope you understand :p
 
 ## Features
 
