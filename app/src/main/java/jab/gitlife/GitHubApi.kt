@@ -164,6 +164,14 @@ class GitHubApi(context: Context, private val tokenProvider: () -> String) {
         return code in 200..299 || code == 304
     }
 
+    fun unstarRepo(repoFullName: String): Boolean {
+        if (!isOnline()) return false
+        
+        val (code, _) = request("DELETE", "https://api.github.com/user/starred/$repoFullName")
+        
+        return code in 200..299 || code == 304
+    }
+
     fun validateToken(token: String): String {
         val conn = URL("https://api.github.com/user").openConnection() as HttpURLConnection
         conn.setRequestProperty("Accept", "application/vnd.github+json")
