@@ -196,13 +196,13 @@ class MainActivity : AppCompatActivity() {
                 starRepoBtn.isEnabled = false
                 
                 executor.execute {
-                    val ok = if (nowFav) api.starRepo(app.repoFullName) else api.unstarRepo(app.repoFullName)
+                    val stat = if (nowFav) api.starRepo(app.repoFullName) else api.unstarRepo(app.repoFullName)
                     runOnUiThread {
                         starRepoBtn.isEnabled = true
                         
                         Toast.makeText(
                             this,
-                            if (ok && nowFav) "Starred ${app.repoFullName} on GitHub & saved" else if (ok && !nowFav) "Unstarred ${app.repoFullName} on GitHub" else if (nowFav) "Saved ${app.repoFullName} locally" else "Unsaved ${app.repoFullName}",
+                            if ((stat in 200..299 || stat == 304) && nowFav) "Starred ${app.repoFullName} on GitHub & saved" else if ((stat in 200..299 || stat == 304) && !nowFav) "Unstarred ${app.repoFullName} on GitHub" else if (nowFav) "Saved ${app.repoFullName} locally" else "Unsaved ${app.repoFullName}",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
