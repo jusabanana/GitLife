@@ -57,11 +57,10 @@ android {
     }
 
     sourceSets {
-        debug {
-            java.setSrcDirs(listOf("debug/src/main/java/"))
+        getByName("debug") {
+            java.setSrcDirs(listOf("debug/src/main/java"))
         }
-
-        release {
+        getByName("release") {
             java.setSrcDirs(listOf("stable/src/main/java"))
         }
     }
