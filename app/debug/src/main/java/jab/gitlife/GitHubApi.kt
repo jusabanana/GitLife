@@ -156,20 +156,20 @@ class GitHubApi(context: Context, private val tokenProvider: () -> String) {
         return out
     }
 
-    fun starRepo(repoFullName: String): Boolean {
+    fun starRepo(repoFullName: String): Int {
         if (!isOnline()) return false
         
         val (code, _) = request("PUT", "https://api.github.com/user/starred/$repoFullName")
         
-        return code in 200..299 || code == 304
+        return code
     }
 
-    fun unstarRepo(repoFullName: String): Boolean {
+    fun unstarRepo(repoFullName: String): Int {
         if (!isOnline()) return false
         
         val (code, _) = request("DELETE", "https://api.github.com/user/starred/$repoFullName")
         
-        return code in 200..299 || code == 304
+        return code
     }
 
     fun validateToken(token: String): String {
