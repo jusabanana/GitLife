@@ -125,7 +125,7 @@ class GitHubApi(private val tokenProvider: () -> String) {
 
     fun starRepo(repoFullName: String): Boolean {
         val (code, _) = request("PUT", "https://api.github.com/user/starred/$repoFullName")
-        return code in 200..299
+        return code in 200..299 || code == 304
     }
 
     fun validateToken(token: String): String {
