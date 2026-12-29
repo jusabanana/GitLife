@@ -75,8 +75,11 @@ fun isStableAsset(release: ReleaseInfo, asset: ReleaseAsset): Boolean {
     val badTerms = listOf("beta", "nightly", "canary")
     val goodTerms = listOf("stable", "release")
     val text = "${release.tagName} ${release.name} ${asset.name}".lowercase()
+    
+    if (text.contains("<stable>") || text.contains("<release>")) return true
     if (badTerms.any { text.contains(it) }) return false
-    return goodTerms.any { text.contains(it) }
+    if (goodTerms.any { text.contains(it) }) return true
+    return true
 }
 
 fun findBestRelease(allReleases: List<ReleaseInfo>, stableOnly: Boolean): StableSelection {
