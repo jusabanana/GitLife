@@ -187,9 +187,11 @@ class MainActivity : AppCompatActivity() {
             val app = selectedApp ?: return@setOnClickListener
             val nowFav = db.toggleFavourite(app.repoFullName)
             starRepoBtn.setImageResource(if (nowFav) R.drawable.ic_star_filled else R.drawable.ic_star_outline)
+            
             starRepoBtn.animate().scaleX(1.22f).scaleY(1.22f).setDuration(90).withEndAction {
                 starRepoBtn.animate().scaleX(1f).scaleY(1f).setDuration(90).start()
             }.start()
+            
             if (loadToken().isNotEmpty()) {
                 starRepoBtn.isEnabled = false
                 
@@ -200,13 +202,13 @@ class MainActivity : AppCompatActivity() {
                         
                         Toast.makeText(
                             this,
-                            if (ok && nowFav) "Starred ${app.repoFullName} on GitHub & saved" else if (ok && !nowFav) "Unstarred ${app.repoFullName} on GitHub" else if (nowFav) "Saved locally" else "Removed from saved",
+                            if (ok && nowFav) "Starred ${app.repoFullName} on GitHub & saved" else if (ok && !nowFav) "Unstarred ${app.repoFullName} on GitHub" else if (nowFav) "Saved ${app.repoFullName} locally" else "Unsaved ${app.repoFullName}",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
                 }
             } else {
-                Toast.makeText(this, if (nowFav) "Saved to My Apps" else "Removed from saved", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, if (nowFav) "Saved ${app.repoFullName} locally" else "Unsaved ${app.repoFullName}", Toast.LENGTH_SHORT).show()
             }
         }
 
