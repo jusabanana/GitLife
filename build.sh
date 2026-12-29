@@ -50,7 +50,7 @@ if [[ "$BUILD_MODE" == "release" ]]; then
 
     read -r -p "Would you like to ovewrite the contents of app/stable with the contents of app/debug? [y/n/yes/no] (no): " mdts
     
-    case "${reply,,}" in
+    case "${mdts,,}" in
         y|yes)
             echo "Overwriting app/stable..."
             rm -rf "$ROOT_DIR/app/stable/*"
