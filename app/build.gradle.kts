@@ -21,6 +21,8 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.1.0"
+
+        resValue("string", "app_name", "GitLife")
     }
 
     signingConfigs {
@@ -36,8 +38,11 @@ android {
 
     buildTypes {
         debug {
+            applicationIdSuffix = ".debug"
             isMinifyEnabled = false
             isDebuggable = true
+
+            resValue("string", "app_name", "GitLife Debug")
         }
         release {
             isMinifyEnabled = false
@@ -48,6 +53,16 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+        }
+    }
+
+    sourceSets {
+        debug {
+            java.setSrcDirs(listOf("debug/src/main/java/"))
+        }
+
+        release {
+            java.setSrcDirs(listOf("stable/src/main/java"))
         }
     }
 

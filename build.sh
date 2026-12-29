@@ -47,6 +47,16 @@ fi
 GRADLE_TASK="assembleDebug"
 if [[ "$BUILD_MODE" == "release" ]]; then
     GRADLE_TASK="assembleRelease"
+
+    if [[ ! -f "$ROOT_DIR/keystore.properties" ]]; then
+        if [[ -f "$ROOT_DIR/../keystore.properties" ]]; then
+            cp "$ROOT_DIR/../keystore.properties" "$ROOT_DIE/keystore.properties"
+        fi
+    fi
 fi
 
 "$ROOT_DIR/gradlew" "$GRADLE_TASK" --max-workers=1
+
+if [[ -f "$ROOT_DIR/keystore.properties" ]]; then
+  mv "$ROOT_DIR/keystore.properties" "$ROOT_DIR/../keystore.properties"
+fi
