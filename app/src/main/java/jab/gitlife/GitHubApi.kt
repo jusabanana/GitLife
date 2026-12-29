@@ -6,27 +6,58 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 
-class GitHubApi(private val tokenProvider: () -> String) {
+class GitHubApi(context: Context, private val tokenProvider: () -> String) {
+    private val ctx = context.applicationContext
     private val deviceAbi: String
         get() = Build.SUPPORTED_ABIS.firstOrNull() ?: "arm64-v8a"
 
+    fun isOnline(): Boolean {
+        val connManager = ctx.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+        val net = connManager.activeNetwork ?: return false
+        val caps = connManager.getNetworkCapabilities(net) ?: return false
+
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) && caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+    }
+    
     private fun request(method: String, url: String): Pair<Int, String> {
-        val conn = URL(url).openConnection() as HttpURLConnection
-        conn.requestMethod = method
-        conn.connectTimeout = 12000
-        conn.readTimeout = 20000
-        conn.setRequestProperty("Accept", "application/vnd.github+json")
-        conn.setRequestProperty("User-Agent", "GitLife/1.3")
-        val token = tokenProvider().trim()
-        if (token.isNotEmpty()) {
-            conn.setRequestProperty("Authorization", "Bearer $token")
+        if (!isOnline()) return -1
+        
+        val conn: HttpURLConnection? = null
+        
+        return try {
+            conn = (URL(url).openConnection() as HttpURLConnection).apply {
+                requestMethod = method
+                connectTimeout = 12000
+                readTimeout = 20000
+                setRequestProperty("Accept", "application/vnd.github+json")
+                setRequestProperty("User-Agent", "GitLife")
+                
+                val token = tokenProvider().trim()
+            
+                if (token.isNotEmpty()) {
+                    setRequestProperty("Authorization", "Bearer $token")
+                }
+
+                if (method == "PUT") {
+                    doOutput(true)
+                    setFixedLengthStreamingMode(0)
+                }
+            }
+            
+            val code = conn.responseCode
+            val stream = if (code in 200..299 || code == 304) conn.inputStream else conn.errorStream
+            val body = stream?.bufferedReader()?.use { it.readText() } ?: ""
+                
+            Pair(code, body)
+        } catch (e: Exception) {
+            Pair(-1, e.message ?: "Network Error")
+        } finally {
+            conn?.disconnect()
         }
-        val code = conn.responseCode
-        val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-        val body = stream?.bufferedReader()?.use { it.readText() } ?: ""
-        conn.disconnect()
-        return Pair(code, body)
     }
 
     private fun getJson(url: String): String {
@@ -36,6 +67,8 @@ class GitHubApi(private val tokenProvider: () -> String) {
         }
         return body
     }
+
+    
 
     fun discoverCategory(category: String): List<AppEntry> {
         val (query, sort) = when (category) {
@@ -124,7 +157,10 @@ class GitHubApi(private val tokenProvider: () -> String) {
     }
 
     fun starRepo(repoFullName: String): Boolean {
+        if (!isOnline()) return false
+        
         val (code, _) = request("PUT", "https://api.github.com/user/starred/$repoFullName")
+        
         return code in 200..299 || code == 304
     }
 
