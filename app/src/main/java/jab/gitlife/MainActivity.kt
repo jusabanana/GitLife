@@ -191,12 +191,16 @@ class MainActivity : AppCompatActivity() {
                 starRepoBtn.animate().scaleX(1f).scaleY(1f).setDuration(90).start()
             }.start()
             if (loadToken().isNotEmpty()) {
+                starRepoBtn.isEnabled = false
+                
                 executor.execute {
-                    val ok = api.starRepo(app.repoFullName)
+                    val ok = if (nowFav) api.starRepo(app.repoFullName) else api.unstarRepo(app.repoFullName)
                     runOnUiThread {
+                        starRepoBtn.isEnabled = true
+                        
                         Toast.makeText(
                             this,
-                            if (ok) "Starred on GitHub" else if (nowFav) "Saved locally" else "Removed from saved",
+                            if (ok && nowFav) "Starred ${app.repoFullName} on GitHub & saved" else if (ok && !nowFav) "Unstarred ${app.repoFullName} on GitHub" else if (nowFav) "Saved locally" else "Removed from saved",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
