@@ -24,9 +24,9 @@ class GitHubApi(context: Context, private val tokenProvider: () -> String) {
     }
     
     private fun request(method: String, url: String): Pair<Int, String> {
-        if (!isOnline()) return -1
+        if (!isOnline()) return Pair(-1, "No Internet")
         
-        val conn: HttpURLConnection? = null
+        var conn: HttpURLConnection? = null
         
         return try {
             conn = (URL(url).openConnection() as HttpURLConnection).apply {
@@ -43,7 +43,7 @@ class GitHubApi(context: Context, private val tokenProvider: () -> String) {
                 }
 
                 if (method == "PUT") {
-                    doOutput(true)
+                    doOutput = true
                     setFixedLengthStreamingMode(0)
                 }
             }
