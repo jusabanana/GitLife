@@ -157,7 +157,7 @@ class GitHubApi(context: Context, private val tokenProvider: () -> String) {
     }
 
     fun starRepo(repoFullName: String): Int {
-        if (!isOnline()) return false
+        if (!isOnline()) return -1
         
         val (code, _) = request("PUT", "https://api.github.com/user/starred/$repoFullName")
         
@@ -165,7 +165,7 @@ class GitHubApi(context: Context, private val tokenProvider: () -> String) {
     }
 
     fun unstarRepo(repoFullName: String): Int {
-        if (!isOnline()) return false
+        if (!isOnline()) return -1
         
         val (code, _) = request("DELETE", "https://api.github.com/user/starred/$repoFullName")
         
