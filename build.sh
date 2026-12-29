@@ -50,7 +50,7 @@ if [[ "$BUILD_MODE" == "release" ]]; then
 
     if [[ ! -f "$ROOT_DIR/keystore.properties" ]]; then
         if [[ -f "$ROOT_DIR/../keystore.properties" ]]; then
-            cp "$ROOT_DIR/../keystore.properties" "$ROOT_DIE/keystore.properties"
+            cp "$ROOT_DIR/../keystore.properties" "$ROOT_DIR/keystore.properties"
         fi
     fi
 fi
