@@ -48,6 +48,20 @@ GRADLE_TASK="assembleDebug"
 if [[ "$BUILD_MODE" == "release" ]]; then
     GRADLE_TASK="assembleRelease"
 
+    read -r -p "Would you like to ovewrite the contents of app/stable with the contents of app/debug? [y/n/yes/no] (no): " mdts
+    
+    case "${reply,,}" in
+        y|yes)
+            echo "Overwriting app/stable..."
+            rm -rf "$ROOT_DIR/app/stable/*"
+            cp -r "$ROOT_DIR/app/debug/*" "$ROOT_DIR/app/stable/"
+            echo "Done"
+            ;;
+        ""|n|no|*)
+            echo "Skipped overwrite"
+            ;;
+    esac
+
     if [[ ! -f "$ROOT_DIR/keystore.properties" ]]; then
         if [[ -f "$ROOT_DIR/../keystore.properties" ]]; then
             cp "$ROOT_DIR/../keystore.properties" "$ROOT_DIR/keystore.properties"
