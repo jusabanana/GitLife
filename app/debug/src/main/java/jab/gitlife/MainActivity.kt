@@ -138,7 +138,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        api = GitHubApi { loadToken() }
+        api = GitHubApi(this) { loadToken() }
         createNotificationChannels()
         requestNotificationPermissionIfNeeded()
 
@@ -1494,7 +1494,7 @@ class MainActivity : AppCompatActivity() {
             setTextColor(txtColor())
         })
         tokenCard.addView(TextView(this).apply {
-            text = if (hasToken) "Signed in as ${db.getSetting('git_username')}" else "Optional: boosts rate limits and enables starring repos"
+            text = if (hasToken) "Signed in as ${db.getSetting("git_username", "")}" else "Optional: boosts rate limits and enables starring repos"
             textSize = 12f
             setTextColor(mutedColor())
             setPadding(0, dp(4), 0, dp(8))
@@ -1514,7 +1514,9 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, dp(10), 0, 0)
         }
-        val saveBtn = makePillButton("Save Token", true) {
+
+        lateinit var saveBtn: TextView
+        saveBtn = makePillButton("Save Token", true) {
             val tok = tokenInput.text.toString().trim()
             if (tok.isEmpty()) return@makePillButton
             executor.execute {
