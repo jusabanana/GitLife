@@ -53,8 +53,8 @@ if [[ "$BUILD_MODE" == "release" ]]; then
     case "${mdts,,}" in
         y|yes)
             echo "Overwriting app/stable..."
-            rm -rf "$ROOT_DIR/app/stable/*"
-            cp -r "$ROOT_DIR/app/debug/*" "$ROOT_DIR/app/stable/"
+            rm -rf $ROOT_DIR/app/stable/*
+            cp -r $ROOT_DIR/app/debug/* $ROOT_DIR/app/stable/
             echo "Done"
             ;;
         ""|n|no|*)
