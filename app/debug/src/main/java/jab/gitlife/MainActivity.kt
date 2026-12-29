@@ -202,7 +202,7 @@ class MainActivity : AppCompatActivity() {
                         
                         Toast.makeText(
                             this,
-                            if ((stat in 200..299 || stat == 304) && nowFav) "Starred ${app.repoFullName} on GitHub & saved" else if ((stat in 200..299 || stat == 304) && !nowFav) "Unstarred ${app.repoFullName} on GitHub" else if (nowFav) "Saved ${app.repoFullName} locally" else "Unsaved ${app.repoFullName}",
+                            if ((stat in 200..299 || stat == 304) && nowFav) "Starred ${app.repoFullName} on GitHub & saved" else if ((stat in 200..299 || stat == 304) && !nowFav) "Unstarred ${app.repoFullName} on GitHub & unsaved" else if (nowFav) "Saved ${app.repoFullName} locally ($stat)" else "Unsaved ${app.repoFullName} ($stat)",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
