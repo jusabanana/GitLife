@@ -1494,7 +1494,7 @@ class MainActivity : AppCompatActivity() {
             setTextColor(txtColor())
         })
         tokenCard.addView(TextView(this).apply {
-            text = if (hasToken) "Connected (encrypted in Android Keystore)" else "Optional: boosts rate limits and enables starring repos"
+            text = if (hasToken) "Signed in as ${db.getSetting('git_username')}" else "Optional: boosts rate limits and enables starring repos"
             textSize = 12f
             setTextColor(mutedColor())
             setPadding(0, dp(4), 0, dp(8))
@@ -1518,15 +1518,19 @@ class MainActivity : AppCompatActivity() {
             val tok = tokenInput.text.toString().trim()
             if (tok.isEmpty()) return@makePillButton
             executor.execute {
+                saveBtn.isEnabled = false
                 try {
                     val login = api.validateToken(tok)
                     saveToken(tok)
+                    db.setSetting("git_username", login)
                     runOnUiThread {
+                        saveBtn.isEnabled = true
                         Toast.makeText(this@MainActivity, "Signed in as $login", Toast.LENGTH_SHORT).show()
                         renderSettings()
                     }
                 } catch (e: Exception) {
                     runOnUiThread {
+                        saveBtn.isEnabled = true
                         Toast.makeText(this@MainActivity, e.message ?: "Invalid token", Toast.LENGTH_SHORT).show()
                     }
                 }
