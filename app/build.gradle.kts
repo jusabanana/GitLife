@@ -11,6 +11,10 @@ if (keystoreFile.exists()) {
     keystoreFile.inputStream().use { keystoreProps.load(it) }
 }
 
+if (keystoreFile.exists()) {
+  signingConfig = signingConfigs.getByName("release")
+}
+
 android {
     namespace = "jab.gitlife"
     compileSdk = 35
@@ -20,7 +24,7 @@ android {
         minSdk = 24
         targetSdk = 35
         versionCode = 1
-        versionName = "1.1.0"
+        versionName = "1.0.1"
 
         resValue("string", "app_name", "GitLife")
     }
@@ -46,9 +50,7 @@ android {
         }
         release {
             isMinifyEnabled = false
-            if (keystoreFile.exists()) {
-                signingConfig = signingConfigs.getByName("release")
-            }
+            
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
