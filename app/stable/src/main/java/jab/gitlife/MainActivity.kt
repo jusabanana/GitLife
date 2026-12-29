@@ -138,7 +138,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
-        api = GitHubApi { loadToken() }
+        api = GitHubApi(this) { loadToken() }
         createNotificationChannels()
         requestNotificationPermissionIfNeeded()
 
@@ -187,26 +187,28 @@ class MainActivity : AppCompatActivity() {
             val app = selectedApp ?: return@setOnClickListener
             val nowFav = db.toggleFavourite(app.repoFullName)
             starRepoBtn.setImageResource(if (nowFav) R.drawable.ic_star_filled else R.drawable.ic_star_outline)
+            
             starRepoBtn.animate().scaleX(1.22f).scaleY(1.22f).setDuration(90).withEndAction {
                 starRepoBtn.animate().scaleX(1f).scaleY(1f).setDuration(90).start()
             }.start()
+            
             if (loadToken().isNotEmpty()) {
                 starRepoBtn.isEnabled = false
                 
                 executor.execute {
-                    val ok = if (nowFav) api.starRepo(app.repoFullName) else api.unstarRepo(app.repoFullName)
+                    val stat = if (nowFav) api.starRepo(app.repoFullName) else api.unstarRepo(app.repoFullName)
                     runOnUiThread {
                         starRepoBtn.isEnabled = true
                         
                         Toast.makeText(
                             this,
-                            if (ok && nowFav) "Starred ${app.repoFullName} on GitHub & saved" else if (ok && !nowFav) "Unstarred ${app.repoFullName} on GitHub" else if (nowFav) "Saved locally" else "Removed from saved",
+                            if ((stat in 200..299 || stat == 304) && nowFav) "Starred ${app.repoFullName} on GitHub & saved" else if ((stat in 200..299 || stat == 304) && !nowFav) "Unstarred ${app.repoFullName} on GitHub & unsaved" else if (nowFav) "Saved ${app.repoFullName} locally ($stat)" else "Unsaved ${app.repoFullName} ($stat)",
                             Toast.LENGTH_SHORT
                         ).show()
                     }
                 }
             } else {
-                Toast.makeText(this, if (nowFav) "Saved to My Apps" else "Removed from saved", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, if (nowFav) "Saved ${app.repoFullName} locally" else "Unsaved ${app.repoFullName}", Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -1494,7 +1496,7 @@ class MainActivity : AppCompatActivity() {
             setTextColor(txtColor())
         })
         tokenCard.addView(TextView(this).apply {
-            text = if (hasToken) "Signed in as ${db.getSetting('git_username')}" else "Optional: boosts rate limits and enables starring repos"
+            text = if (hasToken) "Signed in as ${db.getSetting("git_username", "")}" else "Optional: boosts rate limits and enables starring repos"
             textSize = 12f
             setTextColor(mutedColor())
             setPadding(0, dp(4), 0, dp(8))
@@ -1514,7 +1516,9 @@ class MainActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL
             setPadding(0, dp(10), 0, 0)
         }
-        val saveBtn = makePillButton("Save Token", true) {
+
+        lateinit var saveBtn: TextView
+        saveBtn = makePillButton("Save Token", true) {
             val tok = tokenInput.text.toString().trim()
             if (tok.isEmpty()) return@makePillButton
             executor.execute {

@@ -24,9 +24,9 @@ class GitHubApi(context: Context, private val tokenProvider: () -> String) {
     }
     
     private fun request(method: String, url: String): Pair<Int, String> {
-        if (!isOnline()) return -1
+        if (!isOnline()) return Pair(-1, "No Internet")
         
-        val conn: HttpURLConnection? = null
+        var conn: HttpURLConnection? = null
         
         return try {
             conn = (URL(url).openConnection() as HttpURLConnection).apply {
@@ -43,7 +43,7 @@ class GitHubApi(context: Context, private val tokenProvider: () -> String) {
                 }
 
                 if (method == "PUT") {
-                    doOutput(true)
+                    doOutput = true
                     setFixedLengthStreamingMode(0)
                 }
             }
@@ -156,20 +156,20 @@ class GitHubApi(context: Context, private val tokenProvider: () -> String) {
         return out
     }
 
-    fun starRepo(repoFullName: String): Boolean {
-        if (!isOnline()) return false
+    fun starRepo(repoFullName: String): Int {
+        if (!isOnline()) return -1
         
         val (code, _) = request("PUT", "https://api.github.com/user/starred/$repoFullName")
         
-        return code in 200..299 || code == 304
+        return code
     }
 
-    fun unstarRepo(repoFullName: String): Boolean {
-        if (!isOnline()) return false
+    fun unstarRepo(repoFullName: String): Int {
+        if (!isOnline()) return -1
         
         val (code, _) = request("DELETE", "https://api.github.com/user/starred/$repoFullName")
         
-        return code in 200..299 || code == 304
+        return code
     }
 
     fun validateToken(token: String): String {
