@@ -172,6 +172,17 @@ class GitHubApi(context: Context, private val tokenProvider: () -> String) {
         return code
     }
 
+    fun getStarred(): List<AppEntry> {
+        if (!isOnline()) return emptyList<AppEntry>()
+
+        val (code, body) = request("GET", "https://api.github.com/user/starred?per_page=100")
+
+        if (code !in 200..299) return emptyList<AppEntry>()
+
+        val starred = runCatching { JSONArray(body) }.getOrNull() ?: return emptyList<AppEntry>()
+        return parseRepos(starred, "")
+    }
+
     fun validateToken(token: String): String {
         val conn = URL("https://api.github.com/user").openConnection() as HttpURLConnection
         conn.setRequestProperty("Accept", "application/vnd.github+json")
@@ -210,5 +221,5 @@ class GitHubApi(context: Context, private val tokenProvider: () -> String) {
             )
         }
         return out
-    }
+    }   
 }
