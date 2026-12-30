@@ -1521,16 +1521,24 @@ class MainActivity : AppCompatActivity() {
         saveBtn = makePillButton("Save Token", true) {
             val tok = tokenInput.text.toString().trim()
             if (tok.isEmpty()) return@makePillButton
+
+            saveBtn.isEnabled = false
             executor.execute {
-                saveBtn.isEnabled = false
                 try {
                     val login = api.validateToken(tok)
                     saveToken(tok)
                     db.setSetting("git_username", login)
+                    
                     runOnUiThread {
                         saveBtn.isEnabled = true
                         Toast.makeText(this@MainActivity, "Signed in as $login", Toast.LENGTH_SHORT).show()
                         renderSettings()
+                    }
+
+                    val stars: List<AppEntry> = api.getStarred()
+
+                    if (stars.isNotEmpty()) {
+                        db.addGitStarred(stars)
                     }
                 } catch (e: Exception) {
                     runOnUiThread {
