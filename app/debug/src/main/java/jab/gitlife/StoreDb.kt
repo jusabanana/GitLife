@@ -350,4 +350,40 @@ class StoreDb(context: Context) : SQLiteOpenHelper(context, "gitlife_store.db", 
         }
         writableDatabase.insertWithOnConflict("settings", null, cv, SQLiteDatabase.CONFLICT_REPLACE)
     }
+
+    fun addGitStarred(apps: List<AppEntry>) {
+        val db = writableDatabase
+        db.beginTransaction()
+        
+        try {
+            val now = System.currentTimeMillis()
+            
+            for (app in apps) {
+                val appCv = ContentValues().apply {
+                    put("repo", app.repoFullName)
+                    put("name", app.name)
+                    put("owner", app.owner)
+                    put("description", app.description)
+                    put("repo_url", app.repoUrl)
+                    put("icon_url", app.iconUrl)
+                    put("license", app.license)
+                    put("stars", app.stars)
+                    put("updated_at", app.updatedAt)
+                    put("latest_version", app.latestVersion)
+                    put("category", app.category)
+                    put("package_name", app.packageName)
+                }
+                db.insertWithOnConflict("apps", null, appCv, SQLiteDatabase.CONFLICT_IGNORE)
+                
+                val favCv = ContentValues().apply {
+                    put("repo", app.repoFullName)
+                    put("added_at", now)
+                }
+                db.insertWithOnConflict("favourites", null, favCv, SQLiteDatabase.CONFLICT_IGNORE)
+            }
+            db.setTransactionSuccessful()
+        } finally {
+            db.endTransaction()
+        }
+    }
 }
