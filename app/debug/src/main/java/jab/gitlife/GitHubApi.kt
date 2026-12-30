@@ -173,15 +173,38 @@ class GitHubApi(context: Context, private val tokenProvider: () -> String) {
     }
 
     fun getStarred(): List<AppEntry> {
-        if (!isOnline()) return emptyList<AppEntry>()
+        if (!isOnline()) return emptyList()
 
         val (code, body) = request("GET", "https://api.github.com/user/starred?per_page=100")
 
-        if (code !in 200..299) return emptyList<AppEntry>()
+        if (code !in 200..299) return emptyList()
 
-        val starred = runCatching { JSONArray(body) }.getOrNull() ?: return emptyList<AppEntry>()
-        return parseRepos(starred, "")
+        val starred = runCatching { JSONArray(body) }.getOrNull() ?: return emptyList()
+        val apps = JSONArray()
+  
+        for (i in 0 until starred.length()) {
+            val obj = starred.getJSONObject(i)
+            val topics = obj.optJSONArray("topics")?.toString()?.lowercase() ?: ""
+            val desc = obj.optString("description", "").lowercase()
+            val name = obj.optString("name", "").lowercase()
+            val lang = obj.optString("language", "").lowercase()
+
+            val isApk = "android" in topics ||
+                "apk" in topics ||
+                "android" in desc ||
+                "apk" in desc ||
+                "android" in name ||
+                lang == "kotlin" ||
+                lang == "java"
+
+            if (isApk) {
+                apps.put(obj)
+            }
+        }
+
+         return parseRepos(apps, "")
     }
+
 
     fun validateToken(token: String): String {
         val conn = URL("https://api.github.com/user").openConnection() as HttpURLConnection
