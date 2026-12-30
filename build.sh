@@ -61,11 +61,11 @@ if [[ "$BUILD_MODE" == "release" ]]; then
             echo "Skipped overwrite"
             ;;
     esac
+fi
 
-    if [[ ! -f "$ROOT_DIR/keystore.properties" ]]; then
-        if [[ -f "$ROOT_DIR/../keystore.properties" ]]; then
-            cp "$ROOT_DIR/../keystore.properties" "$ROOT_DIR/keystore.properties"
-        fi
+if [[ ! -f "$ROOT_DIR/keystore.properties" ]]; then
+    if [[ -f "$ROOT_DIR/../keystore.properties" ]]; then
+        cp "$ROOT_DIR/../keystore.properties" "$ROOT_DIR/keystore.properties"
     fi
 fi
 
