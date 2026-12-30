@@ -63,22 +63,27 @@ fun isStableRelease(release: ReleaseInfo): Boolean {
     if (release.prerelease) return false
     val badTerms = listOf("beta", "nightly", "canary")
     val goodTerms = listOf("stable", "release")
+    val good = listOf("this is not a beta", "this is not a canary", "this is not a pre release", "this is not a pre-release", "this is not a prerelease", "this is not a nightly", "this is a stable", "this is a release")
     val header = "${release.tagName} ${release.name}".lowercase()
+    
     if (badTerms.any { header.contains(it) }) return false
+    
     val full = "$header ${release.assets.joinToString(" ") { it.name }}".lowercase()
-    if (badTerms.any { full.contains(it) } && !goodTerms.any { header.contains(it) }) return false
-    return goodTerms.any { full.contains(it) }
+    
+    if (full.contains("<stable>") || full.contains("<release>") || good.any { full.contains(it) }) return true
+    if (badTerms.any { full.contains(it) } && !goodTerms.any { full.contains(it) }) return false
+    return true
 }
 
 fun isStableAsset(release: ReleaseInfo, asset: ReleaseAsset): Boolean {
     if (release.prerelease) return false
     val badTerms = listOf("beta", "nightly", "canary")
     val goodTerms = listOf("stable", "release")
+    val good = listOf("this is not a beta", "this is not a canary", "this is not a pre release", "this is not a pre-release", "this is not a prerelease", "this is not a nightly", "this is a stable", "this is a release")
     val text = "${release.tagName} ${release.name} ${asset.name}".lowercase()
     
-    if (text.contains("<stable>") || text.contains("<release>")) return true
-    if (badTerms.any { text.contains(it) }) return false
-    if (goodTerms.any { text.contains(it) }) return true
+    if (text.contains("<stable>") || text.contains("<release>") || good.any { text.contains(it) }) return true
+    if (badTerms.any { text.contains(it) } && !goodTerms.any { text.contains(it) }) return false
     return true
 }
 
