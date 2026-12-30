@@ -68,7 +68,7 @@ fun isStableRelease(release: ReleaseInfo): Boolean {
     
     if (badTerms.any { header.contains(it) }) return false
     
-    val full = "$header ${release.assets.joinToString(" ") { it.name }}".lowercase()
+    val full = "$header ${release.assets.joinToString(" ") { it.name }} ${release.body}".lowercase()
     
     if (full.contains("<stable>") || full.contains("<release>") || good.any { full.contains(it) }) return true
     if (badTerms.any { full.contains(it) } && !goodTerms.any { full.contains(it) }) return false
