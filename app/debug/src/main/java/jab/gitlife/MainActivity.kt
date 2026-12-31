@@ -1540,6 +1540,14 @@ class MainActivity : AppCompatActivity() {
                     if (stars.isNotEmpty()) {
                         db.addGitStarred(stars)
                     }
+
+                    for (app in stars) {
+                        try {
+                            val rels = api.releasesWithRaw(app.repoFullName)
+                            db.saveReleasesCache(app.repoFullName, rels.second)
+                        } catch (_: Exception) {
+                        }
+                    }
                 } catch (e: Exception) {
                     runOnUiThread {
                         saveBtn.isEnabled = true
